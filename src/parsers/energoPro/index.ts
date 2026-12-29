@@ -23,8 +23,12 @@ if (process.env.NODE_ENV === 'development') {
 }
 
 export class EnergoProParser {
-  public alertsUrl = "https://my.energo-pro.ge/owback/alerts"
-  public alertsSearchUrl = "https://my.energo-pro.ge/owback/searchAlerts"
+  // Georgia-hosted proxy: my.energo-pro.ge is blocked outside Georgia.
+  // Real upstream:
+  //   https://my.energo-pro.ge/owback/alerts
+  //   https://my.energo-pro.ge/owback/searchAlerts
+  public alertsUrl = "https://geo.trismegistus.tech/energo-pro/?path=alerts"
+  public alertsSearchUrl = "https://geo.trismegistus.tech/energo-pro/"
 
   private alertsById = new Map<number, Alert>()
   private alertsByDate = new Map<string, Array<Alert>>()
@@ -346,7 +350,7 @@ export class EnergoProParser {
   }
 
   private async fetchAlertsForCity(cityGe: string): Promise<Array<Alert>> {
-    const json = await axios.post<AlertsRoot>(this.alertsSearchUrl, {search: cityGe}, {httpsAgent})
+    const json = await axios.post<AlertsRoot>(this.alertsSearchUrl, {search: cityGe}, {httpsAgent, timeout: 30000})
     const {status, data} = json.data
     return data.filter(x => x.disconnectionDate != null)
   }
